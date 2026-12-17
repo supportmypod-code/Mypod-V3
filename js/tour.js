@@ -140,11 +140,15 @@ export function createTour(host, onChange) {
   }
 
   // orbit controls (custom, light)
-  let px = 0, py = 0, pinch = 0, idle = 0;
+  let px = 0, py = 0, pinch = 0, idle = 0, vT = 0, vP = 0, lastMove = 0, rawPhi = 1.12;
   const el = renderer.domElement;
-  el.addEventListener('pointerdown', e => { st.dragging = true; st.auto = false; px = e.clientX; py = e.clientY; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointermove', e => { if (!st.dragging) return; st.theta -= (e.clientX - px) * .006; st.phi = clamp(st.phi - (e.clientY - py) * .004, .45, 1.45); px = e.clientX; py = e.clientY; idle = 0; kick(); });
-  const up = () => { st.dragging = false; idle = 0; };
+  el.addEventListener('pointerdown', e => { st.dragging = true; st.auto = false; vT = 0; vP = 0; rawPhi = st.phi; px = e.clientX; py = e.clientY; lastMove = performance.now(); el.setPointerCapture(e.pointerId); kick(); });
+  el.addEventListener('pointermove', e => { if (!st.dragging) return; const now = performance.now(), dt = Math.max(1, now - lastMove) / 1000; lastMove = now;
+    const dT = -(e.clientX - px) * .006; st.theta += dT; vT = vT * .5 + (dT / dt) * .5;
+    rawPhi -= (e.clientY - py) * .004; const lo = .45, hi = 1.45, rb = (o) => (o * .6 * .55) / (.6 + .55 * Math.abs(o));
+    st.phi = rawPhi < lo ? lo - rb(lo - rawPhi) : rawPhi > hi ? hi + rb(rawPhi - hi) : rawPhi;
+    px = e.clientX; py = e.clientY; idle = 0; kick(); });
+  const up = () => { st.dragging = false; idle = 0; if (performance.now() - lastMove > 80) vT = 0; vT = clamp(vT, -6, 6); kick(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); st.rT = clamp(st.rT + e.deltaY * .01, -6, 8); kick(); }, { passive: false });
   el.addEventListener('touchmove', e => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) st.rT = clamp(st.rT - (d - pinch) * .03, -6, 8); pinch = d; e.preventDefault(); kick(); } }, { passive: false });
@@ -156,7 +160,10 @@ export function createTour(host, onChange) {
     if (play) { st.target = clamp(st.target + dt / play, 0, 1); if (st.target >= 1) play = null; }
     const k = 1 - Math.pow(.0015, dt);
     st.t += (st.target - st.t) * k; st.ex += (st.exT - st.ex) * k; st.st += (st.stT - st.st) * k; const rGoal = clamp(12.5 + 8.5 * st.t + 3 * st.ex + st.rT, 8, 30); st.r += (rGoal - st.r) * k;
-    if (!st.dragging) { idle += dt; if (st.auto || idle > 4) st.theta += dt * .12; }
+    if (!st.dragging) {
+      if (Math.abs(vT) > .01) { st.theta += vT * dt; vT *= Math.pow(.998, dt * 1000); idle = 0; }   // momentum, Apple decay rate
+      const ph = clamp(st.phi, .45, 1.45); if (st.phi !== ph) { st.phi += (ph - st.phi) * (1 - Math.pow(.0005, dt)); if (Math.abs(st.phi - ph) < .001) st.phi = ph; }  // settle back from rubber-band
+      idle += dt; if (st.auto || idle > 4) st.theta += dt * .12; }
     cam.position.set(Math.sin(st.theta) * Math.sin(st.phi) * st.r, Math.cos(st.phi) * st.r + 1.2, Math.cos(st.theta) * Math.sin(st.phi) * st.r);
     cam.lookAt(0, 1.1 + .5 * st.ex, 0);
     layout(); renderer.render(scene, cam);

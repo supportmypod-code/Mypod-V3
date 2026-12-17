@@ -435,7 +435,7 @@ a,button,label,.card,.panel,.app{-webkit-tap-highlight-color:transparent}
  .h-xl{font-size:38px}.h-l{font-size:28px;line-height:1.08}.h-m{font-size:22px}
  .lbl{font-size:10px;letter-spacing:.2em}
  .btn{min-height:46px;padding:0 18px;font-size:14px;border-radius:12px}
- .btn:active,.card:active,.panel:active,.app:active,.chip:active,.tab:active{transform:scale(.96)}
+ 
  [data-view].show{animation:appIn .32s cubic-bezier(.2,.7,.2,1)}
  @keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
  /* hero */
@@ -504,16 +504,62 @@ a,button,label,.card,.panel,.app{-webkit-tap-highlight-color:transparent}
  .tab.cta svg{color:#0b1222!important}
  /* bottom sheet */
  .sheet{display:block;position:fixed;inset:0;z-index:90;pointer-events:none}
- .sheet::before{content:"";position:absolute;inset:0;background:rgba(5,9,18,.6);opacity:0;transition:opacity .3s}
- .sheet-in{position:absolute;left:0;right:0;bottom:0;background:var(--n2);border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);max-height:82vh;overflow:auto}
- .sheet.open{pointer-events:auto}.sheet.open::before{opacity:1}.sheet.open .sheet-in{transform:none}
+ .sheet::before{content:"";position:absolute;inset:0;background:rgba(5,9,18,.62);opacity:var(--p,0)}
+ .sheet-in{position:absolute;left:0;right:0;bottom:0;background:var(--n2);border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(110%);max-height:82vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+ .sheet.open{pointer-events:auto}
  .grab{width:42px;height:5px;border-radius:5px;background:rgba(185,204,228,.3);margin:4px auto 14px}
  .sh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .sh-grid a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;background:var(--n3);border:1px solid var(--line);font:700 12px Manrope;text-align:center}
  .sh-grid a svg{width:24px;height:24px;color:var(--y)}
  .sh-list{display:grid;gap:2px;margin-top:14px}.sh-list a{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
 }
-@media(max-width:760px){#appFilter .chip{flex:none}.sheet:not(.open) .sheet-in{visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}}
+@media(max-width:760px){#appFilter .chip{flex:none}}
+
+/* ===== APPLE-DESIGN LAYER: response, materials, accessibility ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;font-optical-sizing:auto}
+/* 1. Response: feedback on press, instant */
+.btn,.chip,.tab,.app,.pp,.icbtn,.seg button,.zoom button,.thumbs button,.pm,.ai,.sh-grid a{transition:transform .1s ease-out,background .2s,border-color .2s,color .2s}
+.btn:active,.chip:active,.tab:active,.app:active,.pp:active,.icbtn:active,.seg button:active,.zoom button:active,.thumbs button:active,.pm:active,.sh-grid a:active{transform:scale(.97)}
+.card:active,.panel:active{transform:scale(.985);transition:transform .1s ease-out}
+.tab.cta:active span.o{transform:scale(.92)}
+/* 12. Materials: translucent chrome, bright top edge, scroll-edge fade instead of a hard divider */
+header.solid{background:rgba(10,17,32,.68);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border-color:transparent}
+header.solid::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(rgba(10,17,32,.45),transparent);pointer-events:none}
+@media(max-width:760px){
+ .tabbar{background:rgba(10,17,32,.72);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 -12px 30px rgba(0,0,0,.25)}
+ .sheet-in{background:rgba(19,29,51,.88);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);border-top:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -24px 60px rgba(0,0,0,.45);will-change:auto}
+ .grab{cursor:grab;padding:6px 0;margin:0 auto 10px;background-clip:content-box;height:17px;width:52px}
+}
+/* materialize pop-ups from where they were triggered (scale + blur together) */
+.over.show{animation:scrimIn .25s ease-out}
+.over.show .modal{animation:matIn .36s cubic-bezier(.2,.85,.25,1);transform-origin:var(--ox,50%) var(--oy,50%)}
+.over.closing{animation:scrimOut .2s ease-in forwards}
+.over.closing .modal{animation:matOut .2s ease-in forwards;transform-origin:var(--ox,50%) var(--oy,50%)}
+@keyframes scrimIn{from{opacity:0}}@keyframes scrimOut{to{opacity:0}}
+@keyframes matIn{from{opacity:0;transform:scale(.9);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes matOut{to{opacity:0;transform:scale(.94);filter:blur(8px)}}
+.toast{transition:opacity .25s,transform .35s cubic-bezier(.2,.85,.25,1)}
+/* glass text vibrancy */
+.glass p,.tour-ctrl output,.seg button{letter-spacing:.005em}
+/* 14. Accessibility: reduced motion = cross-fades; reduced transparency = solid; more contrast = defined edges */
+@media(prefers-reduced-motion:reduce){
+ [data-view].show{animation:fadeOnly .2s ease!important}@keyframes fadeOnly{from{opacity:0}}
+ .over.show .modal,.over.closing .modal{animation-name:fadeOnly!important}
+ .btn:active,.chip:active,.tab:active,.card:active,.panel:active{transform:none}
+ .wave i,.rings span.p{animation:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ header.solid,.tabbar,.sheet-in,.glass,.pricecard,.seg,.tour-ctrl,.zoom button,.tour-hint,.gal figcaption,.over{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ header.solid,.tabbar{background:#0b1324!important}.sheet-in{background:#131d33!important}.glass{background:#0e1628!important}
+ .pricecard,.seg,.tour-ctrl{background:#0e1628!important}.over{background:rgba(5,9,18,.92)!important}
+}
+@media(prefers-contrast:more){
+ :root{--line:rgba(185,204,228,.45);--mut:#c3cfe0;--pb2:#b9cce4}
+ .tile,.card,.box,.panel,.app,.chip,.in{border-color:rgba(185,204,228,.55)!important}
+ .glass,.tabbar,header.solid,.sheet-in{background:#0a1120!important;backdrop-filter:none!important}
+}
+.sheet-in,.tour-stage,.ba{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sheet-in a{-webkit-user-drag:none}
 </style>
 </head>
 <body class="no-gs">
@@ -857,7 +903,7 @@ function next(){if(step===2&&!validate())return;if(step<3){step++;renderStep();s
  const msg=`Hi MY POD, enquiry ${id}: ${p.name}, ${order.q.L}×${order.q.W} m, ${Q.site}, ${Q.city}. Name: ${Q.name}, +91${Q.phone}. ${Q.desc}`;
  openModal(`<div style="text-align:center"><div class="okc" style="margin:0 auto 14px">${IC.check}</div><h2 style="font-size:30px;margin-bottom:8px">Enquiry submitted</h2><p class="mut">Thank you, ${esc(Q.name.split(' ')[0])}. Your enquiry number is <b class="y">${id}</b>. One of our architectural engineers will call you back on +91 ${esc(Q.phone)}.</p>
  <div class="ctas" style="justify-content:center;margin-top:16px"><a class="btn btn-wa" id="waSend">Send on WhatsApp too</a>${c?`<button class="btn btn-y" data-pay>Preview: pay 30% advance</button>`:''}<button class="btn btn-o" data-close>Close</button></div>${c?'<p class="demo">Once your quotation is approved you can lock your price with a 30% advance.</p>':''}</div>`);
- const w=$('#waSend');w.href=wa(msg);w.target='_blank';w.rel='noopener';
+ haptic(12);const w=$('#waSend');w.href=wa(msg);w.target='_blank';w.rel='noopener';
  $('#modalBox [data-pay]')?.addEventListener('click',()=>{closeModal();location.hash='pay'})}
 
 /* PAY */
@@ -878,7 +924,7 @@ function renderPay(){if(!order||!order.c){$('#vPay').innerHTML=`<div class="box"
   <h3 style="margin-top:22px">${IC.cal} Payment schedule</h3><ul class="sched"><li class="now"><span class="dot"></span><span><b>Advance (30%) – now</b><small>Confirms order, design &amp; production</small></span><b>${inr(adv)}</b></li><li><span class="dot"></span><span><b>On dispatch (40%)</b><small>Before delivery to site</small></span><b>${inr(disp)}</b></li><li><span class="dot"></span><span><b>After installation (30%)</b><small>After successful handover</small></span><b>${inr(fin)}</b></li></ul>
   <h3 style="margin-top:22px">${IC.shield} Your benefits</h3><ul class="ben">${['Locks your price and configuration','Priority production slot','Dedicated project support','Transparent payment timeline'].map(b=>`<li>${IC.check}${b}</li>`).join('')}</ul></aside></div>`;
  $('#pms').onchange=e=>{order.q.method=e.target.value;Q.method=e.target.value;save();$$('#pms .pm').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))};
- $('#payNow').onclick=()=>{openModal(`<div style="text-align:center;padding:20px"><div class="spin"></div><h3>Processing payment…</h3><p class="mut">Please don't close this window.</p></div>`,true);setTimeout(()=>{closeModal();order.oid='MPR-ORD-'+order.qid.slice(-5);order.paid=new Date();order.adv=adv;location.hash='success'},1800)}}
+ $('#payNow').onclick=()=>{openModal(`<div style="text-align:center;padding:20px"><div class="spin"></div><h3>Processing payment…</h3><p class="mut">Please don't close this window.</p></div>`,true);setTimeout(()=>{closeModal();order.oid='MPR-ORD-'+order.qid.slice(-5);order.paid=new Date();order.adv=adv;haptic([12,60,18]);location.hash='success'},1800)}}
 function renderSuccess(){if(!order||!order.oid){location.hash='home';return}
  const q=order.q,c=order.c,p=prod(order.pid),d=n=>{const x=new Date(order.paid);x.setDate(x.getDate()+n);return x};
  $('#vSuccess').innerHTML=`<nav class="crumb"><a href="#home">Home</a> / <span>Payment successful</span></nav>
@@ -1005,19 +1051,59 @@ fetch('data/products.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json
    e=>{clearTimeout(to);dbState='off';if(cur==='admin')renderAdmin()})}catch(e){clearTimeout(to);dbState='off';if(cur==='admin')renderAdmin()}})();
 
 /* overlays */
-function openModal(h,lock){$('#modalBox').innerHTML=h;$('#modalOv').classList.add('show');$('#modalOv').dataset.lock=lock?1:''}
-function closeModal(){$('#modalOv').classList.remove('show')}
+function originFrom(ov){const m=ov.querySelector('.modal');if(!m||!lastPt)return;const r=m.getBoundingClientRect();ov.style.setProperty('--ox',Math.round(lastPt.x-r.left)+'px');ov.style.setProperty('--oy',Math.round(lastPt.y-r.top)+'px')}
+function showOver(ov){ov.classList.remove('closing');ov.classList.add('show');originFrom(ov)}
+function hideOver(ov){if(!ov.classList.contains('show')||ov.classList.contains('closing'))return;ov.classList.add('closing');clearTimeout(ov._h);ov._h=setTimeout(()=>{if(ov.classList.contains('closing'))ov.classList.remove('show','closing')},200)}
+function openModal(h,lock){const ov=$('#modalOv');clearTimeout(ov._h);$('#modalBox').innerHTML=h;ov.dataset.lock=lock?1:'';showOver(ov)}
+function closeModal(){hideOver($('#modalOv'))}
 $('#modalOv').onclick=e=>{if(e.target.closest('[data-close]')||(e.target.id==='modalOv'&&!e.currentTarget.dataset.lock))closeModal()};
-$('#openSearch').onclick=()=>{$('#searchOv').classList.add('show');$('#sIn').value='';drawS();$('#sIn').focus()};
+$('#openSearch').onclick=()=>{showOver($('#searchOv'));$('#sIn').value='';drawS();$('#sIn').focus()};
 const drawS=()=>{const t=$('#sIn').value.toLowerCase().trim();$('#sRes').innerHTML=LIVE().filter(p=>!t||(p.name+p.cat+p.short+p.lead).toLowerCase().includes(t)).map(p=>`<a href="#product-${esc(p.id)}"><img src="${esc(p.card)}" alt=""><span><b>${esc(p.name)}</b><br><small class="mut">${esc(p.cat)} · ${priceTxt(p)}</small></span></a>`).join('')||'<p class="mut">No products match. Try "home", "pool" or "pergola".</p>'};
 $('#sIn').oninput=drawS;
-$('#searchOv').onclick=e=>{if(e.target.id==='searchOv'||e.target.closest('[data-close]')||e.target.closest('a'))$('#searchOv').classList.remove('show')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#searchOv').classList.remove('show');if(!$('#modalOv').dataset.lock)closeModal()}});
+$('#searchOv').onclick=e=>{if(e.target.id==='searchOv'||e.target.closest('[data-close]')||e.target.closest('a'))hideOver($('#searchOv'))};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideOver($('#searchOv'));if(!$('#modalOv').dataset.lock)closeModal()}});
 $('#burger').onclick=()=>$('#links').classList.toggle('open');
-const sheet=$('#sheet');const openSheet=o=>{sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o)};
+/* ===== Fluid physics (apple-design): springs, momentum projection, rubber-banding, haptics ===== */
+class Spring{constructor(x,on){this.x=x;this.v=0;this.t=x;this.on=on;this.raf=0;this.step=this.step.bind(this)}
+ to(t,{damping=1,response=.4,velocity,done}={}){this.t=t;this.d=damping;this.r=response;this.done=done;if(velocity!=null)this.v=velocity;if(!this.raf){this.last=performance.now();this.raf=requestAnimationFrame(this.step)}}
+ set(x){this.stop();this.x=this.t=x;this.v=0;this.on(x)}
+ stop(){cancelAnimationFrame(this.raf);this.raf=0}
+ step(now){const dt=Math.min(.034,(now-this.last)/1000);this.last=now;const k=(2*Math.PI/this.r)**2,c=4*Math.PI*this.d/this.r,n=4,h=dt/n;
+  for(let i=0;i<n;i++){const a=-k*(this.x-this.t)-c*this.v;this.v+=a*h;this.x+=this.v*h}
+  if(Math.abs(this.v)<4&&Math.abs(this.x-this.t)<.4){this.x=this.t;this.v=0;this.raf=0;this.on(this.x);const d=this.done;this.done=null;d&&d();return}
+  this.on(this.x);this.raf=requestAnimationFrame(this.step)}}
+const project=(v,d=.998)=>(v/1000)*d/(1-d);
+const rubber=(over,dim,c=.55)=>(over*dim*c)/(dim+c*Math.abs(over));
+const haptic=p=>{try{if(!RM()&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+function tracker(){const h=[];return{add(y){const t=performance.now();h.push([t,y]);while(h.length&&t-h[0][0]>100)h.shift()},vel(){if(h.length<2)return 0;const a=h[0],b=h[h.length-1],dt=(b[0]-a[0])/1000;return dt>0?(b[1]-a[1])/dt:0},reset(){h.length=0}}}
+
+/* bottom sheet: 1:1 drag with grab offset, interruptible, velocity handoff, projected snap, rubber-band above the top */
+const sheet=$('#sheet'),sheetIn=sheet.querySelector('.sheet-in');let sheetH=600;
+const paintSheet=y=>{sheetIn.style.transform=`translate3d(0,${y}px,0)`;sheet.style.setProperty('--p',Math.max(0,Math.min(1,1-y/sheetH)).toFixed(3))};
+const sSpring=new Spring(9999,paintSheet);
+function openSheet(o,vel){if(o){sheetH=sheetIn.offsetHeight||600;sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
+  if(sSpring.x>sheetH)sSpring.set(sheetH);
+  if(RM()){sSpring.set(0);return}sSpring.to(0,{damping:vel&&Math.abs(vel)>300?.8:1,response:.32,velocity:vel})}
+ else{sheet.setAttribute('aria-hidden','true');const fin=()=>{sheet.classList.remove('open')};if(RM()){sSpring.set(sheetH+40);fin();return}
+  sSpring.to(sheetH+40,{damping:1,response:.3,velocity:vel,done:fin})}}
+function hideSheetNow(){sSpring.set(sheetH+40);sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
 $('#moreBtn').onclick=()=>{$('#shGrid').innerHTML=APPS.map(a=>`<a href="#products" data-app="${a.id}">${IC[a.i]}${esc(a.n)}</a>`).join('');openSheet(true)};
-sheet.onclick=e=>{if(e.target===sheet||e.target.closest('a'))openSheet(false)};
-let sy0=null;sheet.addEventListener('touchstart',e=>{sy0=e.touches[0].clientY},{passive:true});sheet.addEventListener('touchend',e=>{if(sy0!=null&&e.changedTouches[0].clientY-sy0>70)openSheet(false);sy0=null});
+let scrimDown=false;sheet.addEventListener('pointerdown',e=>{scrimDown=e.target===sheet});
+sheet.addEventListener('click',e=>{if((e.target===sheet&&scrimDown)||e.target.closest('a'))openSheet(false)});
+{let drag=null;const tr=tracker();
+ const move=e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.live){if(Math.abs(dy)<10&&Math.abs(dx)<10)return;if(Math.abs(dx)>Math.abs(dy)||(!drag.grab&&dy<0)){stopTrack();return}
+   drag.live=true;sSpring.stop();try{getSelection().removeAllRanges()}catch(_){}drag.off=e.clientY-sSpring.x;try{sheetIn.setPointerCapture(e.pointerId)}catch(_){}tr.reset();tr.add(sSpring.x)}
+  if(e.cancelable)e.preventDefault();const raw=e.clientY-drag.off;const y=raw<0?-rubber(-raw,sheetH):raw;sSpring.x=y;paintSheet(y);tr.add(y)};
+ const up=e=>{if(!drag||e.pointerId!==drag.id)return;const was=drag.live;stopTrack();if(!was)return;
+  scrimDown=false;const v=tr.vel(),proj=sSpring.x+project(v);openSheet(proj<sheetH*.5,v)};
+ function stopTrack(){drag=null;removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}
+ sheetIn.addEventListener('pointerdown',e=>{if(e.button>0)return;const onGrab=e.target.closest('.grab');if(!onGrab&&sheetIn.scrollTop>0)return;
+  drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,live:false,grab:!!onGrab};addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+ sheetIn.addEventListener('click',e=>{if(Math.abs(sSpring.x)>4&&!e.target.closest('a'))e.stopPropagation()},true)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))openSheet(false)});
+/* remember where the user pressed, so pop-ups grow from there */
+let lastPt=null;document.addEventListener('pointerdown',e=>{lastPt={x:e.clientX,y:e.clientY}},true);
 function setTab(v,h){const k=h==='tour'?'tour':v==='product'?'products':['home','products','quote'].includes(v)?v:(v==='pay'||v==='success')?'quote':'more';$$('#tabbar .tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===k))}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-app]');if(a){e.preventDefault();appF=a.dataset.app;if(location.hash==='#products')route();else location.hash='products'}
@@ -1086,7 +1172,7 @@ function route(){const h=location.hash.slice(1)||'home';let v=h;
  if(v==='home')renderHome();if(v==='product')renderProduct(h.slice(8));if(v==='products')renderAll();if(v==='quote')renderStep();if(v==='pay')renderPay();if(v==='success')renderSuccess();if(v==='projects')renderGallery();if(v==='about')renderAbout();if(v==='admin')renderAdmin();
  if(cur!==v)return;
  $$('[data-view]').forEach(s=>s.classList.toggle('show',s.dataset.view===v));
- const nk=v==='product'||v==='quote'?'products':h==='applications'?'applications':h==='tour'?'tour':v;$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nk));$('#links').classList.remove('open');setTab(v,h);openSheet&&sheet.classList.remove('open');
+ const nk=v==='product'||v==='quote'?'products':h==='applications'?'applications':h==='tour'?'tour':v;$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nk));$('#links').classList.remove('open');setTab(v,h);hideSheetNow();
  scrollTo(0,0);$('#hdr').classList.toggle('solid',!['home','product','about'].includes(v));anim(v);
  if(h==='tour')setTimeout(()=>{HAS&&ScrollTrigger.refresh();const t=$('#tour');if(t)scrollTo(0,t.getBoundingClientRect().top+scrollY-70)},120)}
 addEventListener('hashchange',route);renderChrome();bindWa();route();
